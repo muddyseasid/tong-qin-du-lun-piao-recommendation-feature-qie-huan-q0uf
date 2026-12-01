@@ -2,6 +2,7 @@
   "effective": "2026-12-01T00:00:00Z",
   "request": {
     "wharf": "quay",
+    "return_wharf": "pier",
     "rider": "p42",
     "walk_minutes": 8,
     "trips_per_week": 7,
@@ -9,6 +10,7 @@
   },
   "degraded": {
     "wharf": "quay",
+    "return_wharf": "pier",
     "rider": "new-rider",
     "walk_minutes": 8,
     "trips_per_week": 0,
@@ -28,6 +30,13 @@
         "wharf": "park",
         "zone": "east",
         "minutes": 35,
+        "available": true
+      },
+      {
+        "id": "pier",
+        "wharf": "pier",
+        "zone": "north",
+        "minutes": 10,
         "available": true
       },
       {
@@ -281,6 +290,24 @@
         "min_weekly": 5
       },
       {
+        "id": "round-trip",
+        "zone": "north",
+        "fare": "round-trip",
+        "price": 7,
+        "uses": 2,
+        "max_crowd": 70,
+        "min_weekly": 0
+      },
+      {
+        "id": "east-single",
+        "zone": "east",
+        "fare": "single",
+        "price": 5,
+        "uses": 1,
+        "max_crowd": 100,
+        "min_weekly": 0
+      },
+      {
         "id": "invalid-4",
         "zone": null,
         "fare": "single",
@@ -334,6 +361,22 @@
         "wallet": "online",
         "sale": true,
         "message": "使用当次电子通行码"
+      },
+      {
+        "id": "round-trip-quay",
+        "fare": "round-trip",
+        "wallet": "gate-counter",
+        "wharf": "quay",
+        "sale": true,
+        "message": "于出发码头闸机领取往返票卡"
+      },
+      {
+        "id": "round-trip-pier",
+        "fare": "round-trip",
+        "wallet": "gate-counter",
+        "wharf": "pier",
+        "sale": true,
+        "message": "于返程码头闸机领取往返票卡"
       },
       {
         "id": "invalid-5",

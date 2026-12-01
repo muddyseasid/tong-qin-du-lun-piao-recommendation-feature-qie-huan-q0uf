@@ -1,5 +1,6 @@
 {
   "wharf": "quay",
+  "return_wharf": "pier",
   "rider": "new-rider",
   "walk_minutes": 8,
   "trips_per_week": 0,

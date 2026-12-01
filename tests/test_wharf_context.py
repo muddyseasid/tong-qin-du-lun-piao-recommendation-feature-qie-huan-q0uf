@@ -57,3 +57,30 @@ def test_wrong_side_access_cannot_inherit_wharf_features():
     decision = inspect(rows, request, upstream, AT)['decision']
     assert decision["items"] == []
     assert decision["reasons"]["access"] == "walk_time_exceeds_limit"
+
+
+def test_round_trip_resolves_the_return_wharf_ticket_group():
+    rows, request, upstream = deepcopy((ROWS, QUERY, UPSTREAM))
+    rows.append({'id': 'pier', 'wharf': 'pier', 'zone': 'north', 'minutes': 10, 'available': True})
+    request['return_wharf'] = 'pier'
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['zone'] == 'north'
+    assert decision['return_wharf'] == 'pier'
+    assert decision['return_zone'] == 'north'
+    assert 'return_access' not in decision['reasons']
+
+
+def test_unknown_return_wharf_blocks_the_return_leg():
+    rows, request, upstream = deepcopy((ROWS, QUERY, UPSTREAM))
+    request['return_wharf'] = 'nowhere'
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['return_zone'] is None
+    assert decision['reasons']['return_access'] == 'wharf_unknown'
+    assert decision['zone'] == 'north'
+
+
+def test_one_way_request_carries_no_return_fields():
+    rows, request, upstream = deepcopy((ROWS, QUERY, UPSTREAM))
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert 'return_wharf' not in decision
+    assert 'return_zone' not in decision

@@ -46,6 +46,8 @@ def commute_offer_filters(record, query):
         return False
     if 'message' in query and record.get('message') != query['message']:
         return False
+    if 'wharf' in query and record.get('wharf') != query['wharf']:
+        return False
     return True
 
 
@@ -59,6 +61,8 @@ def normalize_commute_offer_filters(options):
         filters['sale'] = Field('sale', 'flag', True).parse(options['sale'])
     if 'message' in options:
         filters['message'] = Field('message', 'text', True).parse(options['message'])
+    if 'wharf' in options:
+        filters['wharf'] = Field('wharf', 'text', True).parse(options['wharf'])
     return filters
 
 
@@ -68,6 +72,7 @@ def browse(rows, options, at):
         'wallet',
         'sale',
         'message',
+        'wharf',
     })
     query = normalize_commute_offer_filters(options)
     matching = [record for record in rows if live(record, at) and commute_offer_filters(record, query)]

@@ -47,6 +47,7 @@ FIELDS = (
     Field('wallet', 'text', True),
     Field('sale', 'flag', True),
     Field('message', 'text', True),
+    Field('wharf', 'text', False),
 )
 
 

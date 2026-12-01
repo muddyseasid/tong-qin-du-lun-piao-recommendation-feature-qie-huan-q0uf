@@ -21,6 +21,16 @@ def evaluate(rows, request, upstream, at):
     walk = count(request, 'walk_minutes', lower=0, upper=180)
     access, issue = gate_access(rows, wharf, walk)
     rider = text(request, 'rider')
+    reasons = {}
     if issue:
-        return outcome(reasons={'access': issue}, wharf=wharf, zone=None, rider=rider)
-    return outcome([access['id']], wharf=wharf, zone=access['zone'], rider=rider)
+        reasons['access'] = issue
+    result = outcome([access['id']] if access else [], reasons=reasons, wharf=wharf,
+                     zone=access['zone'] if access else None, rider=rider)
+    if request.get('return_wharf') is None:
+        return result
+    result['return_wharf'] = text(request, 'return_wharf')
+    returning, return_issue = gate_access(rows, result['return_wharf'], walk)
+    if return_issue:
+        result['reasons']['return_access'] = return_issue
+    result['return_zone'] = returning['zone'] if returning else None
+    return result

@@ -22,7 +22,14 @@ UPSTREAM = {'schema_bridge': {'items': ['v2-live'],
                    'reasons': {'v2-future': 'future_or_untrusted_observation'},
                    'source': 'v2',
                    'features': {'crowd_pct': 45, 'trips_14d': 14},
-                   'zone': 'north'}}
+                   'zone': 'north'},
+            'wharf_context': {'items': ['q'],
+                   'reasons': {},
+                   'wharf': 'quay',
+                   'zone': 'north',
+                   'rider': 'p42'}}
+ROUND_TRIP_PLAN = {'id': 'round-trip', 'zone': 'north', 'fare': 'round-trip',
+                   'price': 7, 'uses': 2, 'max_crowd': 70, 'min_weekly': 0}
 QUERY = {'wharf': 'quay', 'rider': 'p42', 'walk_minutes': 8, 'trips_per_week': 7, 'at': '2026-12-01T08:00:00Z'}
 AT = instant(QUERY['at'])
 EXPECTED = {'items': ['weekly', 'single']}
@@ -73,3 +80,41 @@ def test_empty_features_do_not_create_a_pass_recommendation():
     decision = inspect(rows, request, upstream, AT)['decision']
     assert decision["items"] == ["single"]
     assert decision["reasons"]["weekly"] == "needs_verified_features"
+
+
+def test_round_trip_quotes_pass_and_per_leg_singles():
+    rows, request, upstream = deepcopy((ROWS, QUERY, UPSTREAM))
+    rows.append(ROUND_TRIP_PLAN)
+    upstream['wharf_context'].update(return_wharf='pier', return_zone='north')
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['return_wharf'] == 'pier'
+    assert decision['return_zone'] == 'north'
+    assert decision['round_trip']['pass'] == {'id': 'round-trip', 'fare': 'round-trip',
+                                              'price': 7, 'zone': 'north'}
+    assert decision['round_trip']['singles']['outbound']['id'] == 'single'
+    assert decision['round_trip']['singles']['return']['id'] == 'single'
+
+
+def test_round_trip_pass_requires_a_shared_ticket_group():
+    rows, request, upstream = deepcopy((ROWS, QUERY, UPSTREAM))
+    rows.append(ROUND_TRIP_PLAN)
+    rows.append({'id': 'east-single', 'zone': 'east', 'fare': 'single', 'price': 5,
+                 'uses': 1, 'max_crowd': 100, 'min_weekly': 0})
+    upstream['wharf_context'].update(return_wharf='park', return_zone='east')
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['round_trip']['pass'] is None
+    assert decision['round_trip']['singles']['outbound']['price'] == 4
+    assert decision['round_trip']['singles']['return'] == {'id': 'east-single', 'fare': 'single',
+                                                           'price': 5, 'zone': 'east'}
+
+
+def test_round_trip_pass_needs_verified_features():
+    rows, request, upstream = deepcopy((ROWS, QUERY, UPSTREAM))
+    rows.append(ROUND_TRIP_PLAN)
+    upstream['wharf_context'].update(return_wharf='pier', return_zone='north')
+    upstream['schema_bridge'].update(features=None, source='default')
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['round_trip']['pass'] is None
+    assert decision['reasons']['round-trip'] == 'needs_verified_features'
+    assert decision['round_trip']['singles']['outbound']['id'] == 'single'
+    assert decision['round_trip']['singles']['return']['id'] == 'single'

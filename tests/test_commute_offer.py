@@ -66,3 +66,76 @@ def test_sales_pause_falls_through_to_next_valid_fare():
     decision = inspect(rows, request, upstream, AT)['decision']
     assert decision["items"] == ["single"]
     assert decision["reasons"]["weekly"] == "fare_not_on_sale"
+
+
+ROUND_TRIP_ROWS = [
+    {'id': 'round-trip-quay', 'fare': 'round-trip', 'wallet': 'gate-counter', 'wharf': 'quay',
+     'sale': True, 'message': '于出发码头闸机领取往返票卡'},
+    {'id': 'round-trip-pier', 'fare': 'round-trip', 'wallet': 'gate-counter', 'wharf': 'pier',
+     'sale': True, 'message': '于返程码头闸机领取往返票卡'},
+    {'id': 'single-sell', 'fare': 'single', 'wallet': 'online', 'sale': True,
+     'message': '使用当次电子通行码'}]
+ROUND_TRIP_QUERY = dict(QUERY, return_wharf='pier')
+ROUND_TRIP_UPSTREAM = {'fare_likelihood': {
+    'items': ['round-trip', 'single'],
+    'reasons': {},
+    'quotes': {},
+    'source': 'v2',
+    'zone': 'north',
+    'return_wharf': 'pier',
+    'return_zone': 'north',
+    'round_trip': {
+        'pass': {'id': 'round-trip', 'fare': 'round-trip', 'price': 7, 'zone': 'north'},
+        'singles': {'outbound': {'id': 'single', 'fare': 'single', 'price': 4, 'zone': 'north'},
+                    'return': {'id': 'single', 'fare': 'single', 'price': 4, 'zone': 'north'}}}}}
+
+
+def test_round_trip_pass_covers_both_legs_in_one_purchase():
+    rows, request, upstream = deepcopy((ROUND_TRIP_ROWS, ROUND_TRIP_QUERY, ROUND_TRIP_UPSTREAM))
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['plan'] == 'round_trip_pass'
+    assert decision['items'] == ['round-trip']
+    assert decision['total'] == 7
+    assert decision['desk'] == 'gate-counter'
+    assert [leg['leg'] for leg in decision['legs']] == ['outbound', 'return']
+    assert [leg['wharf'] for leg in decision['legs']] == ['quay', 'pier']
+
+
+def test_missing_return_window_falls_back_to_two_singles():
+    rows, request, upstream = deepcopy((ROUND_TRIP_ROWS, ROUND_TRIP_QUERY, ROUND_TRIP_UPSTREAM))
+    rows[1]['sale'] = False
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['plan'] == 'two_singles'
+    assert decision['items'] == ['single', 'single']
+    assert decision['total'] == 8
+    assert decision['reasons']['round-trip'] == 'return_window_unavailable'
+    assert [leg['price'] for leg in decision['legs']] == [4, 4]
+    assert [leg['desk'] for leg in decision['legs']] == ['online', 'online']
+    assert [leg['wharf'] for leg in decision['legs']] == ['quay', 'pier']
+
+
+def test_unsellable_leg_never_returns_a_half_plan():
+    rows, request, upstream = deepcopy((ROUND_TRIP_ROWS, ROUND_TRIP_QUERY, ROUND_TRIP_UPSTREAM))
+    rows[1]['sale'] = False
+    rows[2]['sale'] = False
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['plan'] == 'unavailable'
+    assert decision['items'] == []
+    assert 'legs' not in decision
+    assert decision['reasons']['outbound_leg'] == 'fare_not_on_sale'
+    assert decision['reasons']['return_leg'] == 'fare_not_on_sale'
+
+
+def test_round_trip_segments_are_priced_per_zone():
+    rows, request, upstream = deepcopy((ROUND_TRIP_ROWS, ROUND_TRIP_QUERY, ROUND_TRIP_UPSTREAM))
+    request['return_wharf'] = 'park'
+    upstream['fare_likelihood'].update(return_wharf='park', return_zone='east')
+    upstream['fare_likelihood']['round_trip'] = {
+        'pass': None,
+        'singles': {'outbound': {'id': 'single', 'fare': 'single', 'price': 4, 'zone': 'north'},
+                    'return': {'id': 'east-single', 'fare': 'single', 'price': 5, 'zone': 'east'}}}
+    decision = inspect(rows, request, upstream, AT)['decision']
+    assert decision['plan'] == 'two_singles'
+    assert decision['items'] == ['single', 'east-single']
+    assert decision['total'] == 9
+    assert [(leg['zone'], leg['price']) for leg in decision['legs']] == [('north', 4), ('east', 5)]

@@ -4,7 +4,7 @@ from .audit import browse, review
 from .contracts import key_of, live, normalize_record
 from .decision import evaluate
 
-UPSTREAM = ('schema_bridge',)
+UPSTREAM = ('schema_bridge', 'wharf_context')
 
 
 def materialize(baseline, rows, *, allow_remove):

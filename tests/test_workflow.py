@@ -132,3 +132,48 @@ def test_concurrent_writers_publish_only_one_head(tmp_path):
         results = list(pool.map(publish, ('candidate-a', 'candidate-b')))
     assert results.count('conflict') == 1
     assert len(store.history(data['channel'])) == 2
+
+
+def test_round_trip_purchase_stays_atomic_across_republishes(tmp_path):
+    store = open_store(tmp_path / 'service.sqlite')
+    request = fixture()['request']
+    baseline = store.decide(request)['result']
+    assert baseline['plan'] == 'round_trip_pass'
+    assert baseline['total'] == 7
+    assert [leg['wharf'] for leg in baseline['legs']] == ['quay', 'pier']
+
+    def publish(revision, effective, rows):
+        head = store.history('commute_offer')[0]['revision']
+        return store.publish('commute_offer', {'revision': revision, 'effective': effective,
+                                               'expected': head, 'mode': 'delta', 'rows': rows})
+
+    pause_return_window = {'id': 'round-trip-pier', 'fare': 'round-trip', 'wallet': 'gate-counter',
+                           'wharf': 'pier', 'sale': False, 'message': '返程窗口暂停出票'}
+    publish('pier-window-pause', '2026-12-01T08:03:00Z', [pause_return_window])
+    degraded = store.decide(dict(request, at='2026-12-01T08:03:00Z'))['result']
+    assert degraded['plan'] == 'two_singles'
+    assert degraded['reasons']['round-trip'] == 'return_window_unavailable'
+    assert [(leg['fare'], leg['price'], leg['desk']) for leg in degraded['legs']] == [
+        ('single', 4, 'online'), ('single', 4, 'online')]
+    assert degraded['total'] == 8
+
+    pause_single_sales = {'id': 'single-sell', 'fare': 'single', 'wallet': 'online',
+                          'sale': False, 'message': '单程票暂停出票'}
+    publish('single-sales-pause', '2026-12-01T08:04:00Z', [pause_single_sales])
+    unsellable = store.decide(dict(request, at='2026-12-01T08:04:00Z'))['result']
+    assert unsellable['plan'] == 'unavailable'
+    assert unsellable['items'] == []
+    assert 'legs' not in unsellable
+
+    with pytest.raises(ValueError, match='rejected rows'):
+        head = store.history('commute_offer')[0]['revision']
+        store.publish('commute_offer', {'revision': 'broken-reissue', 'expected': head,
+                                        'effective': '2026-12-01T08:05:00Z', 'rows': [{}]})
+    retained = store.decide(dict(request, at='2026-12-01T08:05:00Z'))['result']
+    assert retained == unsellable
+
+    head = store.history('commute_offer')[0]['revision']
+    store.rollback('commute_offer', {'revision': 'baseline', 'expected': head,
+                                     'effective': '2026-12-01T08:06:00Z'})
+    restored = store.decide(dict(request, at='2026-12-01T08:06:00Z'))['result']
+    assert restored == baseline
