@@ -1,0 +1,18 @@
+{
+  "revision": "telemetry-pause",
+  "effective": "2026-12-01T08:01:00Z",
+  "expected": "baseline",
+  "mode": "delta",
+  "rows": [
+    {
+      "id": "v2-live",
+      "rider": "p42",
+      "wharf": "quay",
+      "version": "v2",
+      "seen": "2026-12-01T07:50:00Z",
+      "trust": false,
+      "crowd": 45,
+      "trips": 14
+    }
+  ]
+}

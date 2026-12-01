@@ -1,0 +1,399 @@
+{
+  "effective": "2026-12-01T00:00:00Z",
+  "request": {
+    "wharf": "quay",
+    "rider": "p42",
+    "walk_minutes": 8,
+    "trips_per_week": 7,
+    "at": "2026-12-01T08:00:00Z"
+  },
+  "degraded": {
+    "wharf": "quay",
+    "rider": "new-rider",
+    "walk_minutes": 8,
+    "trips_per_week": 0,
+    "at": "2026-12-01T08:00:00Z"
+  },
+  "channels": {
+    "wharf_context": [
+      {
+        "id": "q",
+        "wharf": "quay",
+        "zone": "north",
+        "minutes": 16,
+        "available": true
+      },
+      {
+        "id": "park",
+        "wharf": "park",
+        "zone": "east",
+        "minutes": 35,
+        "available": true
+      },
+      {
+        "id": "invalid-0",
+        "wharf": null,
+        "zone": "north",
+        "minutes": 16,
+        "available": true
+      },
+      {
+        "id": "expired-feed-0",
+        "wharf": "quay",
+        "zone": "north",
+        "minutes": 16,
+        "available": true,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-0",
+        "wharf": "quay",
+        "zone": "north",
+        "minutes": 16,
+        "available": true
+      },
+      {
+        "id": "ambiguous-0",
+        "wharf": "quay",
+        "zone": "north",
+        "minutes": 16,
+        "available": true,
+        "operation": "remove"
+      }
+    ],
+    "feature_contract": [
+      {
+        "id": "north-feature",
+        "zone": "north",
+        "current": "v2",
+        "fallback": "v1",
+        "ttl_minutes": 25,
+        "old_ttl": 45,
+        "support": [
+          "crowd_pct",
+          "trips_14d"
+        ]
+      },
+      {
+        "id": "east-feature",
+        "zone": "east",
+        "current": "v1",
+        "fallback": "v0",
+        "ttl_minutes": 18,
+        "old_ttl": 36,
+        "support": [
+          "crowd_pct",
+          "trips_14d"
+        ]
+      },
+      {
+        "id": "invalid-1",
+        "zone": null,
+        "current": "v2",
+        "fallback": "v1",
+        "ttl_minutes": 25,
+        "old_ttl": 45,
+        "support": [
+          "crowd_pct",
+          "trips_14d"
+        ]
+      },
+      {
+        "id": "expired-feed-1",
+        "zone": "north",
+        "current": "v2",
+        "fallback": "v1",
+        "ttl_minutes": 25,
+        "old_ttl": 45,
+        "support": [
+          "crowd_pct",
+          "trips_14d"
+        ],
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-1",
+        "zone": "north",
+        "current": "v2",
+        "fallback": "v1",
+        "ttl_minutes": 25,
+        "old_ttl": 45,
+        "support": [
+          "crowd_pct",
+          "trips_14d"
+        ]
+      },
+      {
+        "id": "ambiguous-1",
+        "zone": "north",
+        "current": "v2",
+        "fallback": "v1",
+        "ttl_minutes": 25,
+        "old_ttl": 45,
+        "support": [
+          "crowd_pct",
+          "trips_14d"
+        ],
+        "operation": "remove"
+      }
+    ],
+    "gate_watermarks": [
+      {
+        "id": "v2-live",
+        "rider": "p42",
+        "wharf": "quay",
+        "version": "v2",
+        "seen": "2026-12-01T07:50:00Z",
+        "trust": true,
+        "crowd": 45,
+        "trips": 14
+      },
+      {
+        "id": "v1-live",
+        "rider": "p42",
+        "wharf": "quay",
+        "version": "v1",
+        "seen": "2026-12-01T07:50:00Z",
+        "trust": true,
+        "crowd": 1,
+        "trips": 4
+      },
+      {
+        "id": "v2-future",
+        "rider": "p42",
+        "wharf": "quay",
+        "version": "v2",
+        "seen": "2026-12-02T08:00:00Z",
+        "trust": true,
+        "crowd": 0,
+        "trips": 90
+      },
+      {
+        "id": "invalid-2",
+        "rider": null,
+        "wharf": "quay",
+        "version": "v2",
+        "seen": "2026-12-01T07:50:00Z",
+        "trust": true,
+        "crowd": 45,
+        "trips": 14
+      },
+      {
+        "id": "expired-feed-2",
+        "rider": "p42",
+        "wharf": "quay",
+        "version": "v2",
+        "seen": "2026-12-01T07:50:00Z",
+        "trust": true,
+        "crowd": 45,
+        "trips": 14,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-2",
+        "rider": "p42",
+        "wharf": "quay",
+        "version": "v2",
+        "seen": "2026-12-01T07:50:00Z",
+        "trust": true,
+        "crowd": 45,
+        "trips": 14
+      },
+      {
+        "id": "ambiguous-2",
+        "rider": "p42",
+        "wharf": "quay",
+        "version": "v2",
+        "seen": "2026-12-01T07:50:00Z",
+        "trust": true,
+        "crowd": 45,
+        "trips": 14,
+        "operation": "remove"
+      }
+    ],
+    "schema_bridge": [
+      {
+        "id": "v2-decode",
+        "version": "v2",
+        "percent_scale": 1,
+        "trip_multiplier": 1,
+        "enabled": true
+      },
+      {
+        "id": "v1-decode",
+        "version": "v1",
+        "percent_scale": 100,
+        "trip_multiplier": 2,
+        "enabled": true
+      },
+      {
+        "id": "invalid-3",
+        "version": null,
+        "percent_scale": 1,
+        "trip_multiplier": 1,
+        "enabled": true
+      },
+      {
+        "id": "expired-feed-3",
+        "version": "v2",
+        "percent_scale": 1,
+        "trip_multiplier": 1,
+        "enabled": true,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-3",
+        "version": "v2",
+        "percent_scale": 1,
+        "trip_multiplier": 1,
+        "enabled": true
+      },
+      {
+        "id": "ambiguous-3",
+        "version": "v2",
+        "percent_scale": 1,
+        "trip_multiplier": 1,
+        "enabled": true,
+        "operation": "remove"
+      }
+    ],
+    "fare_likelihood": [
+      {
+        "id": "single",
+        "zone": "north",
+        "fare": "single",
+        "price": 4,
+        "uses": 1,
+        "max_crowd": 100,
+        "min_weekly": 0
+      },
+      {
+        "id": "weekly",
+        "zone": "north",
+        "fare": "week-pass",
+        "price": 23,
+        "uses": 10,
+        "max_crowd": 70,
+        "min_weekly": 5
+      },
+      {
+        "id": "invalid-4",
+        "zone": null,
+        "fare": "single",
+        "price": 4,
+        "uses": 1,
+        "max_crowd": 100,
+        "min_weekly": 0
+      },
+      {
+        "id": "expired-feed-4",
+        "zone": "north",
+        "fare": "single",
+        "price": 4,
+        "uses": 1,
+        "max_crowd": 100,
+        "min_weekly": 0,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-4",
+        "zone": "north",
+        "fare": "single",
+        "price": 4,
+        "uses": 1,
+        "max_crowd": 100,
+        "min_weekly": 0
+      },
+      {
+        "id": "ambiguous-4",
+        "zone": "north",
+        "fare": "single",
+        "price": 4,
+        "uses": 1,
+        "max_crowd": 100,
+        "min_weekly": 0,
+        "operation": "remove"
+      }
+    ],
+    "commute_offer": [
+      {
+        "id": "weekly-sell",
+        "fare": "week-pass",
+        "wallet": "gate-counter",
+        "sale": true,
+        "message": "于码头闸机领取票卡"
+      },
+      {
+        "id": "single-sell",
+        "fare": "single",
+        "wallet": "online",
+        "sale": true,
+        "message": "使用当次电子通行码"
+      },
+      {
+        "id": "invalid-5",
+        "fare": null,
+        "wallet": "gate-counter",
+        "sale": true,
+        "message": "于码头闸机领取票卡"
+      },
+      {
+        "id": "expired-feed-5",
+        "fare": "week-pass",
+        "wallet": "gate-counter",
+        "sale": true,
+        "message": "于码头闸机领取票卡",
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-5",
+        "fare": "week-pass",
+        "wallet": "gate-counter",
+        "sale": true,
+        "message": "于码头闸机领取票卡"
+      },
+      {
+        "id": "ambiguous-5",
+        "fare": "week-pass",
+        "wallet": "gate-counter",
+        "sale": true,
+        "message": "于码头闸机领取票卡",
+        "operation": "remove"
+      }
+    ]
+  },
+  "change": {
+    "channel": "gate_watermarks",
+    "publication": {
+      "revision": "telemetry-pause",
+      "effective": "2026-12-01T08:01:00Z",
+      "expected": "baseline",
+      "mode": "delta",
+      "rows": [
+        {
+          "id": "v2-live",
+          "rider": "p42",
+          "wharf": "quay",
+          "version": "v2",
+          "seen": "2026-12-01T07:50:00Z",
+          "trust": false,
+          "crowd": 45,
+          "trips": 14
+        }
+      ]
+    },
+    "rollback": {
+      "revision": "baseline",
+      "expected": "telemetry-pause",
+      "effective": "2026-12-01T08:02:00Z"
+    },
+    "after": "2026-12-01T08:01:00Z",
+    "restored": "2026-12-01T08:02:00Z"
+  }
+}
